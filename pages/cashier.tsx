@@ -333,6 +333,7 @@ export default function Cashier() {
     buffet349: 349,
     buffet399: 399,
     buffet499: 499,
+    buffet559: 559,
     buffet699: 699,
   }
 
@@ -383,6 +384,8 @@ export default function Cashier() {
         return 'บุฟเฟ่ต์399'
       case OrderSentType.BUFFET_499:
         return 'บุฟเฟ่ต์499'
+      case OrderSentType.BUFFET_559:
+        return 'บุฟเฟ่ต์559'
       case OrderSentType.BUFFET_699:
         return 'บุฟเฟ่ต์699'
       default:
@@ -860,7 +863,7 @@ export default function Cashier() {
 
     const buffetBook = cartItems.filter((item: CartItem) => item.product_type !== 'บุฟเฟ่ต์')
 
-    const isBuffet = ['buffet299', 'buffet349', 'buffet399', 'buffet499', 'buffet699'].includes(sentType)
+    const isBuffet = ['buffet299', 'buffet349', 'buffet399', 'buffet499', 'buffet559', 'buffet699'].includes(sentType)
 
     if (cartItems.length === 0) {
       toast.error('กรุณาเลือกสินค้า')
@@ -1144,6 +1147,7 @@ export default function Cashier() {
         toast.success('การชำระผ่าน EDC สำเร็จ', { duration: 2000 })
       }
 
+      // console.log(payload)
       //✅ บันทึกคำสั่งซื้อหลังจากชำระสำเร็จ
       const orderRes = await api.post('/order', payload)
       setOrder(payload)
@@ -1615,6 +1619,9 @@ export default function Cashier() {
                       <MenuItem value={OrderSentType.BUFFET_399}>
                         {getTextOrderSentType(OrderSentType.BUFFET_399)}
                       </MenuItem>
+                      <MenuItem value={OrderSentType.BUFFET_559}>
+                        {getTextOrderSentType(OrderSentType.BUFFET_559)}
+                      </MenuItem>
                       <MenuItem value={OrderSentType.BUFFET_699}>
                         {getTextOrderSentType(OrderSentType.BUFFET_699)}
                       </MenuItem>
@@ -1651,6 +1658,7 @@ export default function Cashier() {
                       sentType === 'buffet399' ||
                       sentType === 'buffet349' ||
                       sentType === 'buffet499' ||
+                      sentType === 'buffet559' ||
                       sentType === 'buffet699') &&
                     !isBuffet
 

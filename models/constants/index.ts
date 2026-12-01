@@ -20,5 +20,6 @@ export const OrderSentType = {
   BUFFET_349:'buffet349',
   BUFFET_399:'buffet399',
   BUFFET_499:'buffet499',
+  BUFFET_559:'buffet559',
   BUFFET_699:'buffet699'
 }

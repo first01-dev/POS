@@ -131,7 +131,7 @@ export default function RecordBuffet() {
 
       const order = orders[0]
 
-      if (!['buffet299', 'buffet399', 'buffet399', 'buffet699'].includes(order.type)) {
+      if (!['buffet299', 'buffet399', 'buffet399', 'buffet559', 'buffet699'].includes(order.type)) {
         toast.error('ไม่ใช่รายการบุฟเฟ่ต์')
 
         setOrderInfo([])

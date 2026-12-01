@@ -43,12 +43,12 @@ const orderPayload = (
             paid_amount = 299
             break
 
-            case 'buffet349':
+          case 'buffet349':
             finalDiscount = getActualTotalPrice - 349
             paid_amount = 349
             break
 
-             case 'buffet399':
+          case 'buffet399':
             finalDiscount = getActualTotalPrice - 399
             paid_amount = 399
             break
@@ -57,6 +57,12 @@ const orderPayload = (
             finalDiscount = getActualTotalPrice - 499
             paid_amount = 499
             break
+
+          case 'buffet559':
+            finalDiscount = getActualTotalPrice - 559
+            paid_amount = 559
+            break
+
           case 'buffet699':
             finalDiscount = getActualTotalPrice - 699
             paid_amount = 699
@@ -82,6 +88,8 @@ const orderPayload = (
       ? getActualTotalPrice - 399
       : sentType === 'buffet499'
       ? getActualTotalPrice - 499
+      : sentType === 'buffet559'
+      ? getActualTotalPrice - 559
       : sentType === 'buffet699'
       ? getActualTotalPrice - 699
       : calculateCouponDiscount

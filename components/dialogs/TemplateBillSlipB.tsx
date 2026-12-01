@@ -51,6 +51,7 @@ export default function TemplateBillSlip(props: TemplateBillSlipprops) {
     buffet349: 349,
     buffet399: 399,
     buffet499: 499,
+    buffet559: 559,
     buffet699: 699,
   }
   const isBuffet = !!buffetPrices[props.sent_type]
@@ -73,7 +74,7 @@ export default function TemplateBillSlip(props: TemplateBillSlipprops) {
         ? 'Yaakz Station - จัดส่งบ้าน'
         : props.type === 'recive_store'
           ? 'Yaakz Station - รับที่สาขา'
-          : props.type === 'buffet299' || props.type === 'buffet349' || props.type === 'buffet399' || props.type === 'buffet499' || props.type === 'buffet699'
+          : props.type === 'buffet299' || props.type === 'buffet349' || props.type === 'buffet399' || props.type === 'buffet499' || props.type === 'buffet559' || props.type === 'buffet699'
             ? 'บุฟเฟ่ต์'
             : ''
             
