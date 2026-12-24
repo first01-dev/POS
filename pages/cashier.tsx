@@ -144,6 +144,15 @@ export default function Cashier() {
   // popup grab
   const [openGrabDialog, setOpenGrabDialog] = React.useState(false)
   const [isGrabPriceConfirmed, setIsGrabPriceConfirmed] = React.useState(false)
+  const grabPriceInputRef = React.useRef<HTMLInputElement>(null)
+
+  React.useEffect(() => {
+    if (openGrabDialog) {
+      setTimeout(() => {
+        grabPriceInputRef.current?.focus()
+      }, 100)
+    }
+  }, [openGrabDialog])
 
   const [load, setLoad] = React.useState({
     status: false,
@@ -2381,7 +2390,12 @@ export default function Cashier() {
           fullWidth
           maxWidth="xs"
           open={openGrabDialog}
-          onClose={() => setOpenGrabDialog(false)}
+          // onClose={() => setOpenGrabDialog(false)}
+          onClose={(event, reason) => {
+            if (reason === 'backdropClick' || reason === 'escapeKeyDown') {
+              return
+            }
+          }}
         >
           <DialogTitle>กรอกข้อมูลใบเสร็จ Grab</DialogTitle>
 
@@ -2394,9 +2408,18 @@ export default function Cashier() {
 
                 <div className="bg-gray rounded-lg w-full">
                   <InputBase
-                    type="number"
+                    type="text"
                     value={rawAmount}
-                    onChange={(e) => setRawAmount(e.target.value)}
+                    inputRef={grabPriceInputRef}
+                    onChange={(e) => {
+                      const value = e.target.value
+                      if (/^\d*\.?\d{0,2}$/.test(value)) {
+                        setRawAmount(value)
+                      }
+                    }}
+                    inputProps={{
+                      inputMode: 'decimal',
+                    }}
                     placeholder=""
                     sx={{
                       fontSize: '20px',
