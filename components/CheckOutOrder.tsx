@@ -22,13 +22,14 @@ export default function CheckOutOrder(props: CheckOutOrderProps) {
         return 'รับสินค้าที่ร้าน'
       case OrderSentType.DELIVERY:
         return 'จัดส่งที่บ้าน'
+      case OrderSentType.GRAB:
+        return 'Grab'
       case OrderSentType.BUFFET_299:
         return 'บุฟเฟ่ต์299'
       case OrderSentType.BUFFET_349:
         return 'บุฟเฟ่ต์349'
       case OrderSentType.BUFFET_399:
         return 'บุฟเฟ่ต์399'
-      
       case OrderSentType.BUFFET_499:
         return 'บุฟเฟ่ต์499'
       case OrderSentType.BUFFET_559:

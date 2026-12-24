@@ -47,6 +47,7 @@ import {
   SelectChangeEvent,
   TextField,
   Typography,
+  Box
 } from '@mui/material'
 import jwtDecode from 'jwt-decode'
 import Head from 'next/head'
@@ -139,6 +140,10 @@ export default function Cashier() {
   const [paymentList, setPaymentList] = React.useState<PaymentInfo[]>()
 
   const [partnerProductId, setPartnerProductId] = React.useState<string | number | null>(null)
+
+  // popup grab
+  const [openGrabDialog, setOpenGrabDialog] = React.useState(false)
+  const [isGrabPriceConfirmed, setIsGrabPriceConfirmed] = React.useState(false)
 
   const [load, setLoad] = React.useState({
     status: false,
@@ -348,7 +353,11 @@ export default function Cashier() {
     const buffetPrice = buffetPrices[sentType]
     const shippingCost = getShippingCost()
     const totalPrice = getTotalSellPrice()
-
+    
+    if (sentType === OrderSentType.GRAB) {
+      return Number(rawAmount) || 0
+    }
+    
     if (buffetPrice) {
       return buffetPrice
     }
@@ -376,6 +385,8 @@ export default function Cashier() {
         return 'รับสินค้าที่ร้าน'
       case OrderSentType.DELIVERY:
         return 'จัดส่งที่บ้าน'
+      case OrderSentType.GRAB:
+        return 'Grab'
       case OrderSentType.BUFFET_299:
         return 'บุฟเฟ่ต์299'
       case OrderSentType.BUFFET_349:
@@ -784,6 +795,7 @@ export default function Cashier() {
 
   const handleChangeSentType = (event: SelectChangeEvent) => {
     setSentType(event.target.value)
+
     cartItems.forEach((item: any, index: number) => {
       addSendTypeToItemInCart(index, event.target.value)
     })
@@ -803,6 +815,12 @@ export default function Cashier() {
     if ('edcType' in payment || (payment as PaymentInfo).id === 5 || (payment as PaymentInfo).id === 6) {
       setRawAmount(formatBalance2(getNetTotalPrice()))
       setPaymentForm({ ...paymentForm, amount: getNetTotalPrice() })
+      setIsInputDisabled(true)
+    } else if((payment as PaymentInfo).id === 11){
+      setPaymentForm({
+        ...paymentForm,
+        amount: Number(rawAmount) || 0,
+      })
       setIsInputDisabled(true)
     } else {
       setRawAmount('')
@@ -1312,10 +1330,20 @@ export default function Cashier() {
 
     if (buffetPrice) {
       setDiscount(totalPrice() - buffetPrice)
+    } else if (sentType === OrderSentType.GRAB) {
+
+      const grabPrice = Number(rawAmount) || 0
+
+      setDiscount(
+        grabPrice > 0
+          ? grabPrice - totalPrice()
+          : 0
+      )
+
     } else {
       setDiscount(calculateTotalDiscount(cartItems))
     }
-  }, [cartItems])
+  }, [cartItems, sentType, rawAmount])
 
   React.useEffect(() => {
     getNetTotalPrice()
@@ -1609,7 +1637,9 @@ export default function Cashier() {
                       <MenuItem value={OrderSentType.RECIVE_STORE}>
                         {getTextOrderSentType(OrderSentType.RECIVE_STORE)}
                       </MenuItem>
-                      <MenuItem value={OrderSentType.DELIVERY}>{getTextOrderSentType(OrderSentType.DELIVERY)}</MenuItem>
+                      <MenuItem value={OrderSentType.DELIVERY}>
+                        {getTextOrderSentType(OrderSentType.DELIVERY)}
+                      </MenuItem>
                       <MenuItem value={OrderSentType.BUFFET_299}>
                         {getTextOrderSentType(OrderSentType.BUFFET_299)}
                       </MenuItem>
@@ -1624,6 +1654,14 @@ export default function Cashier() {
                       </MenuItem>
                       <MenuItem value={OrderSentType.BUFFET_699}>
                         {getTextOrderSentType(OrderSentType.BUFFET_699)}
+                      </MenuItem>
+                      <MenuItem value={OrderSentType.GRAB} 
+                        onClick={() => {
+                          // setRawAmount('')
+                          setIsGrabPriceConfirmed(false)
+                          setOpenGrabDialog(true)
+                        }}>
+                        {getTextOrderSentType(OrderSentType.GRAB)}
                       </MenuItem>
                     </Select>
                   </FormControl>
@@ -1792,16 +1830,34 @@ export default function Cashier() {
             </div>
 
             <Typography sx={{ fontSize: '16px', ml: 2 }}>ยอดรวมที่ต้องชำระ</Typography>
+            
             <div style={{ textAlign: 'center' }}>
               <Button
                 className="btn-confirm w-full"
                 variant="contained"
                 disabled={
                   getTotalQuantity === 0 ||
-                  cartItems.some((item: CartItem) => unavailableProductIds.includes(Number(item.product_id)))
+                  (sentType === OrderSentType.GRAB && 
+                    (
+                      !isGrabPriceConfirmed ||
+                      rawAmount.trim() === '' ||
+                      Number(rawAmount) <= 0 ||
+                      paymentForm.remark.trim() === ''
+                    )
+                  ) ||
+                  cartItems.some((item: CartItem) =>
+                    unavailableProductIds.includes(Number(item.product_id))
+                  )
                 }
-                onClick={preCheckOut}>
-                <Typography sx={{ fontSize: '60px' }}>{formatBalance(getNetTotalPrice())}</Typography>
+                onClick={preCheckOut}
+              >
+                <Typography sx={{ fontSize: '60px' }}>
+                  {sentType === OrderSentType.GRAB
+                    ? isGrabPriceConfirmed
+                      ? formatBalance(Number(rawAmount))
+                      : '0.00'
+                    : formatBalance(getNetTotalPrice())}
+                </Typography>
               </Button>
             </div>
           </div>
@@ -1898,9 +1954,15 @@ export default function Cashier() {
               <div className="pl-20">
                 <div className="payment-select">
                   <PaymentSelector
+                    // paymentList={
+                    //   sentType === OrderSentType.GRAB
+                    //     ? (paymentList ?? []).filter((item) => item.id === 11) 
+                    //     : paymentList
+                    // }
                     paymentList={paymentList}
                     onSelect={handleSelectPayment}
                     edcConnect={connectedPort}
+                    sentType={sentType}
                   />
                 </div>
                 <div className="justify-between">
@@ -1977,6 +2039,7 @@ export default function Cashier() {
                         <InputBase
                           className="input-base"
                           name="note"
+                          value={paymentForm.remark}
                           onChange={(e) => setPaymentForm({ ...paymentForm, remark: e.target.value })}
                           sx={{
                             ml: 1,
@@ -2302,6 +2365,100 @@ export default function Cashier() {
                 boxShadow: 'none',
               }}>
               บันทึกราคา
+            </Button>
+          </DialogActions>
+        </Dialog>
+
+        {/* popup grab */}
+        <Dialog
+          slotProps={{
+            paper: {
+              style: {
+                borderRadius: 20,
+              },
+            },
+          }}
+          fullWidth
+          maxWidth="xs"
+          open={openGrabDialog}
+          onClose={() => setOpenGrabDialog(false)}
+        >
+          <DialogTitle>กรอกข้อมูลใบเสร็จ Grab</DialogTitle>
+
+          <DialogContent>
+            {/* กรอกราคา */}
+              <div style={{ width: '100%', display: 'flex', justifyContent: 'left' }}>
+                <Typography sx={{ fontSize: 14, mt: 1, width: '40%' }}>
+                  จำนวนเงิน
+                </Typography>
+
+                <div className="bg-gray rounded-lg w-full">
+                  <InputBase
+                    type="number"
+                    value={rawAmount}
+                    onChange={(e) => setRawAmount(e.target.value)}
+                    placeholder=""
+                    sx={{
+                      fontSize: '20px',
+                      width: '100%',
+                        '& input': {
+                          textAlign: 'center',
+                        },
+                        '& input::-webkit-inner-spin-button, & input::-webkit-outer-spin-button': {
+                          WebkitAppearance: 'none',
+                          margin: 0,
+                        },
+                        '& input[type=number]': {
+                          MozAppearance: 'textfield',
+                        },
+                    }}
+                  />
+                </div>
+              </div>
+
+              {/* บันทึกช่วยจำ */}
+              <div style={{ width: '100%', display: 'flex', justifyContent: 'left', marginTop: 12 }}>
+                <Typography sx={{ fontSize: 14, mt: 1, width: '40%' }}>
+                  เลขออเดอร์ Grab
+                </Typography>
+
+                <div className="bg-gray rounded-lg w-full">
+                  <InputBase
+                    className="input-base"
+                    name="note"
+                    value={paymentForm.remark}
+                    onChange={(e) =>
+                      setPaymentForm({ ...paymentForm, remark: e.target.value })
+                    }
+                    sx={{
+                      ml: 1,
+                      mt: 1,
+                      width: '100%',
+                      fontSize: '14px',
+                    }}
+                    inputProps={{
+                      'aria-label': 'บันทึกช่วยจำ',
+                      
+                    }}
+                  />
+                </div>
+              </div>
+          </DialogContent>
+
+          <DialogActions>
+            <Button onClick={() => setOpenGrabDialog(false)}>
+              ยกเลิก
+            </Button>
+
+            <Button
+              variant="contained"
+              disabled={rawAmount === '' || Number(rawAmount) <= 0 || paymentForm.remark.trim() === ''}
+              onClick={() => {
+                setIsGrabPriceConfirmed(true)
+                setOpenGrabDialog(false)
+              }}
+            >
+              ยืนยัน
             </Button>
           </DialogActions>
         </Dialog>

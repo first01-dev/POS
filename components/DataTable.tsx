@@ -133,7 +133,8 @@ export default function DataTable(props: DataTableProps) {
                     const value = row[column.id]
                     return (
                       <TableCell key={columnIndex} align={column.align} className="cellDataTable">
-                        {column.format ? column.format(value) : value}
+                        {/* {column.format ? column.format(value) : value} */}
+                        {column.render ? column.render(row) : column.format ? column.format(value) : value}
                       </TableCell>
                     )
                   })}

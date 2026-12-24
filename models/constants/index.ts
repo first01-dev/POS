@@ -1,4 +1,4 @@
-export const version = 'V1.10.0 Build-2026261001'
+export const version = 'V1.10.2 Build-20261206'
 
 export const EXPIRE_TIME = 12
 export const EXPIRE_TIME_UNIT = 'hour'
@@ -16,6 +16,7 @@ export const OrderSentType = {
   NORMAL: 'normal',
   DELIVERY: 'delivery',
   RECIVE_STORE: 'recive_store',
+  GRAB:'grab',
   BUFFET_299:'buffet299',
   BUFFET_349:'buffet349',
   BUFFET_399:'buffet399',

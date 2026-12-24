@@ -1201,7 +1201,7 @@ export default function Cashier() {
 
               <div className="chk-right">
                 <div className="payment-select">
-                  <PaymentSelector paymentList={paymentList} onSelect={(e) => handleSelectPayment(e as PaymentInfo)} />
+                  <PaymentSelector paymentList={paymentList} sentType={sentType} onSelect={(e) => handleSelectPayment(e as PaymentInfo)} />
                 </div>
                 <div className="chk-container">
                   <div className="chk-container-right chkout-left">

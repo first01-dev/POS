@@ -1,6 +1,7 @@
 import { formatBalance } from '@/services/StringUtils';
 import dayjs from 'dayjs';
 import 'dayjs/locale/th';
+import { Box, Typography } from '@mui/material'
 dayjs.locale('th');
 
 interface StockOutColumn {
@@ -37,6 +38,17 @@ interface RecallListColumn {
   width?: number
   align?: 'right' | 'center' | 'left'
   format?: (value: any) => string
+}
+
+
+interface RecallListItemColumn {
+  id: 'ref_no' | 'product_barcode' | 'product_name' | 'quantity' | 'quantity_a' | 'wh_inv' | 'status'
+  label: string
+  minWidth?: number
+  width?: number
+  align?: 'right' | 'center' | 'left'
+  format?: (value: any) => string
+  render?: (row: any) => React.ReactNode
 }
 
 interface DeadStockColumn {
@@ -433,6 +445,59 @@ const RecallListHeaders: RecallListColumn[] = [
   },
 ]
 
+
+const RequesitionItemHeaders: RecallListItemColumn[] = [
+  {
+    id: 'ref_no',
+    label: 'เลขที่ในเบิก',
+    width: 170,
+    align: 'center',
+  },
+
+  {
+    id: 'product_barcode',
+    label: 'Barcode',
+    width: 150,
+    align: 'left',
+  },
+  {
+    id: 'product_name',
+    label: 'ชื่อหนังสือ',
+    width: 400,
+    align: 'center',
+  },
+    {
+    id: 'quantity',
+    label: 'จำนวนเบิก',
+    width: 40,
+    align: 'center',
+  },
+    {
+    id: 'status',
+    label: 'สถานะ',
+    width: 100,
+    align: 'center',
+    render: (row) => (
+      <div>
+        <div>{row.status}</div>
+        <div>{row.updated_at?.split(' ')[0]}</div>
+      </div>
+    ),
+  },
+  {
+    id: 'quantity_a',
+    label: 'จำนวนที่ส่ง',
+    width: 40,
+    align: 'center',
+  },
+  {
+    id: 'wh_inv',
+    label: 'เลขที่ใบส่งของ',
+    width: 120,
+    align: 'center',
+  },
+]
+
 const TopTwentySaleListHeaders: TopTwentySaleColumn[] = [
   {
     id: 'product_barcode',
@@ -501,7 +566,7 @@ const DeadStockListHeaders: DeadStockColumn[] = [
     align: 'center',
     sortable: true,
     
-format: (value) => value ? dayjs(value).format('DD/MM/YYYY') : 'ไม่เคยขาย'
+    format: (value) => value ? dayjs(value).format('DD/MM/YYYY') : 'ไม่เคยขาย'
 
   },
   {
@@ -740,7 +805,7 @@ const OrderHeaders: OrderListColumn[] = [
 ]
 
 export {
-  BookClaimHeaders, DeadStockListHeaders, invoiceHeaders, OrderHeaders, RecallListHeaders, RequesitionHeaders, SaleDailyListHeaders, SaleListHeaders, StationHeaders,
+  BookClaimHeaders, DeadStockListHeaders, invoiceHeaders, OrderHeaders, RecallListHeaders, RequesitionHeaders, RequesitionItemHeaders, SaleDailyListHeaders, SaleListHeaders, StationHeaders,
   StockListHeaders, StockOutHeaders, StockSoldOutHeaders, StockSoldOutReportHeaders, TopTwentySaleListHeaders
 };
 

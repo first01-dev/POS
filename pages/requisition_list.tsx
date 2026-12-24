@@ -1,7 +1,7 @@
 import DataTable from '@/components/DataTable'
 import Detail from '@/components/dialogs/Detail'
 import { StoreName } from '@/components/StoreName'
-import { RequesitionHeaders } from '@/models/column'
+import { RequesitionHeaders,RequesitionItemHeaders } from '@/models/column'
 import { key } from '@/models/constants/index'
 import {
   DataTableOption,
@@ -88,6 +88,7 @@ export default function RequisitionList() {
   const [openRemoveItem, setOpenRemoveItem] = React.useState(false)
   const [openDetail, setOpenDetail] = React.useState(false)
   const [requisitionList, setRequisitionList] = React.useState<any>([])
+  const [requisitionListItem, setRequisitionListItem] = React.useState<any>([])
   const [itemTotal, setItemTotal] = React.useState(0)
   const [selectItem, setSelectItem] = React.useState<any[]>([])
   const [bookInSelect, setBookInSelect] = React.useState<any>([])
@@ -99,6 +100,9 @@ export default function RequisitionList() {
     persentage: 0,
   })
   const [dataLoading, setDataLoading] = React.useState(true)
+
+  const [isRequisitiontView, setIsRequisitiontView] = React.useState(true)
+  
 
   const [searchProductByBarcode, setSearchProductByBarcode] = React.useState('')
   const [searchTypeStock, setSearchTypeStock] = React.useState('Barcode')
@@ -144,16 +148,43 @@ export default function RequisitionList() {
 
   const handleChangePage = async (event: unknown, newPage: number) => {
     setPage(newPage)
+    setDataLoading(true)
 
-    await getRequisitionlist({
-      keywords: searchText,
-      start: newPage * rowsPerPage,
-    })
+    if (isRequisitiontView) {
+      await getRequisitionlist({
+        keywords: searchText,
+        start: newPage * rowsPerPage,
+        length: rowsPerPage,
+      })
+    } else {
+      await getRequisitionlistItem({
+        keywords: searchText,
+        start: newPage * rowsPerPage,
+        length: rowsPerPage,
+      })
+    }
   }
 
-  const handleChangeRowsPerPage = (event: React.ChangeEvent<HTMLInputElement>) => {
-    setRowsPerPage(+event.target.value)
+  const handleChangeRowsPerPage = async (event: React.ChangeEvent<HTMLInputElement>) => {
+    const newRowsPerPage = +event.target.value
+
+    setRowsPerPage(newRowsPerPage)
     setPage(0)
+    setDataLoading(true)
+
+    if (isRequisitiontView) {
+      await getRequisitionlist({
+        keywords: searchText,
+        start: 0,
+        length: newRowsPerPage,
+      })
+    } else {
+      await getRequisitionlistItem({
+        keywords: searchText,
+        start: 0,
+        length: newRowsPerPage,
+      })
+    }
   }
 
   const handleSelectSearchStatus = (event: SelectChangeEvent) => {
@@ -358,6 +389,103 @@ export default function RequisitionList() {
     setLoad({ status: false, text: '', persentage: 100 })
   }
 
+  const getRequisitionlistItem = async (options?: DataTableOption) => {
+    const store: StoreType = getLocalStorage(key.STORE)
+
+    let params
+    if (/^\d{13}$/.test(searchText)) {
+      params = {
+        store: store.id,
+        start: options?.start,
+        length: options?.length,
+        barcode: options?.keywords,
+        status: options?.status
+      }
+    } else if (searchText.length === 12 || searchText.length === 13) {
+      params = {
+        store: store.id,
+        start: options?.start,
+        length: options?.length,
+        ref_no: options?.keywords,
+        status: options?.status
+      }
+    } else {
+      params = {
+        store: store.id,
+        start: options?.start,
+        length: options?.length,
+        keywords: options?.keywords,
+        status: options?.status
+        // status: 'Complete'
+        // status: 'Pending'
+      }
+    }
+
+    const res = await api.get('/purchase_item', {
+      // params: { store: store.id, start: options?.start, barcode: options?.keywords, status: options?.status },
+      params
+    })
+
+    if (res) {
+      setItemTotal(res.data.recordsFiltered)
+      // const data = await res.data.data.filter((item: any, index: number) => item.quantity_a === null).map(async (item: any, index: number) => {
+      const data = await res.data.data.map(async (item: any, index: number) => {
+
+        let status2;
+        let updated_at2;
+
+        if(item.status === 'Complete'){
+          status2 = 'รับเข้าสาขาแล้ว'
+        }else if(item.wh_so !== null){
+          status2 = 'กำลังส่งของ'
+          updated_at2 = item.updated_at
+        }else if(item.wh_inv !== null){
+          status2 = 'กำลังจัดของ'
+          updated_at2 = item.updated_at
+        }else{
+          status2 = 'รอดำเนินการ'
+          updated_at2 = item.updated_at
+        }
+        
+
+        return {
+          ref_no: item.ref_no,
+          product_barcode: item.product_barcode,
+          product_name: item.product_name,
+          quantity: item.quantity,
+          quantity_a: item.quantity_a,
+          wh_inv: item.wh_inv,
+          status: status2,
+          updated_at: updated_at2
+        }
+        
+
+        // return {
+        //   ref_no: item.ref_no,
+        //   product_barcode: item.product_barcode,
+        //   product_name: item.product_name,
+        //   quantity: item.quantity,
+        //   quantity_a: item.quantity_a,
+        //   wh_inv: item.wh_inv,
+        //   // status: status2,
+        //   // ACTION: (
+        //   //   <div key={index} className="showbill">
+        //   //     <div className="boxshowbill">
+        //   //       <IconButton sx={{ p: 0, mt: 1 }} onClick={(_) => showBillReceipt(item)}>
+        //   //         <ReceiptLongRounded sx={{ width: '25px', height: '25px' }} />
+        //   //       </IconButton>
+        //   //     </div>
+        //   //   </div>
+        //   // ),
+        // }
+      })
+      const result = await Promise.all(data)
+      setRequisitionListItem(result)
+      setDataLoading(false)
+    }
+    setLoad({ status: false, text: '', persentage: 100 })
+  }
+
   // [Watch] - ตรวจจับการเปลี่ยนแปลงของคำค้นหาแล้วกรองข้อมูลออกมา
   React.useEffect(() => {
     const STORE: StoreType = getLocalStorage(key.STORE)
@@ -476,15 +604,45 @@ export default function RequisitionList() {
   const onClickSearch = async () => {
     setLoadFilter(true)
     setPage(0)
+    setDataLoading(true)
 
-    try {
-      await getRequisitionlist({
-        keywords: searchText,
-        ...(searchType !== 'ทั้งหมด' && { status: searchType }),
-      })
-    } finally {
-      setLoadFilter(false)
+    if (isRequisitiontView) {
+      try {
+        await getRequisitionlist({
+          keywords: searchText,
+          ...(searchType !== 'ทั้งหมด' && { status: searchType }),
+        })
+      } finally {
+        setLoadFilter(false)
+      }
+    } else {
+      try {
+        await getRequisitionlistItem({
+          keywords: searchText,
+          ...(searchType !== 'ทั้งหมด' && { status: searchType }),
+        })
+      } finally {
+        setLoadFilter(false)
+      }
     }
+
+  }
+
+  const onButtonSelect = async (isRequisitiontView: boolean) => {
+    setDataLoading(true)
+
+    // เคลียร์รายการที่เลือกของทั้งสองโหมด
+    // setSelectItemRecall([])
+    // setSelectInvoice([])
+    // setChecked([])
+
+    if (isRequisitiontView) {
+      await getRequisitionlistItem()
+    } else {
+      await getRequisitionlist()
+    }
+
+    setIsRequisitiontView(!isRequisitiontView)
   }
 
   return (
@@ -507,52 +665,111 @@ export default function RequisitionList() {
         />
 
         <div className="justify-between items-center w-99">
-          <div className="w-50">
-            <div
-              className="w-full flex justify-between bg-gray rounded-20 p-10 mb-20 mt-20 items-center"
-              style={{ gap: 10, height: 70 }}>
-              <Typography className="w-30">ค้นหาใบส่งของ</Typography>
-              <Search className="input" style={{ width: '90%' }}>
-                <SearchIconWrapper>
-                  <Search />
-                </SearchIconWrapper>
-                <InputBase
-                  className="input-base"
-                  placeholder="รหัสใบเบิกสินค้า"
-                  onKeyDown={onEnterSearch}
-                  onChange={(e) => setSearchText(e.target.value)}
-                  inputProps={{ 'aria-label': 'search' }}
-                />
-              </Search>
+          {isRequisitiontView ? (
+            <Box className="justify-between items-center w-99">
 
+              <div className="w-50">
+                <div className="w-full flex justify-between bg-gray rounded-20 p-10 mb-20 mt-20 items-center" style={{ gap: 10, height: 70 }} >
+                  <Typography className="w-30">ค้นหาใบส่งของ</Typography>
+                  <Search className="input" style={{ width: '90%' }}>
+                    <SearchIconWrapper>
+                      <Search />
+                    </SearchIconWrapper>
+                    <InputBase
+                      className="input-base"
+                      placeholder="รหัสใบเบิกสินค้า"
+                      onKeyDown={onEnterSearch}
+                      onChange={(e) => setSearchText(e.target.value)}
+                      inputProps={{ 'aria-label': 'search' }}
+                    />
+                  </Search>
+                  <Button
+                    color="primary"
+                    loading={loadFilter}
+                    startIcon={<SearchOutlined />}
+                    variant="contained"
+                    className="btn-confirm p-10"
+                    onClick={onClickSearch}>
+                    <Typography sx={{ fontSize: '14px' }}>ค้นหา</Typography>
+                  </Button>
+                </div>
+              </div>
+
+            </Box>
+          ) : (
+            <Box className="justify-between items-center w-99">
+
+              <div className="w-50">
+                <div className="w-full flex justify-between bg-gray rounded-20 p-10 mb-20 mt-20 items-center" style={{ gap: 10, height: 70 }} >
+                  <Typography className="w-30">ค้นหาสินค้าที่เบิก</Typography>
+                  <Search className="input" style={{ width: '90%' }}>
+                    <SearchIconWrapper>
+                      <Search />
+                    </SearchIconWrapper>
+                    <InputBase
+                      className="input-base"
+                      placeholder="เลขที่ใบเบิก/Barcode/ชื่อหนังสือ"
+                      onKeyDown={onEnterSearch}
+                      onChange={(e) => setSearchText(e.target.value)}
+                      inputProps={{ 'aria-label': 'search' }}
+                    />
+                  </Search>
+                  <Button
+                    color="primary"
+                    loading={loadFilter}
+                    startIcon={<SearchOutlined />}
+                    variant="contained"
+                    className="btn-confirm p-10"
+                    onClick={onClickSearch}>
+                    <Typography sx={{ fontSize: '14px' }}>ค้นหา</Typography>
+                  </Button>
+                </div>
+              </div>
+
+            </Box>
+          )}
+          
+          
+          <Button
+            variant="contained"
+            onClick={() => onButtonSelect(isRequisitiontView)}
+            sx={{
+              mr: 1,
+              width: '20%',
+              alignItems: 'center',
+              justifyContent: 'center',
+              display: 'flex',
+              backgroundColor: '#ffffff',
+              color: '#000000',
+              border: '1px solid #FE5454',
+              fontSize: '16px',
+              height: 70,
+              borderRadius: 5,
+              boxShadow: 'rgba(0, 0, 0, 0.06) 0px 2px 4px -1px;',
+            }} // เพิ่มระยะห่างด้านล่างเล็กน้อย
+          >
+            <Typography>{isRequisitiontView ? 'ประวัติสินค้าที่เบิก' : 'รายการเบิกสินค้า'}</Typography>
+          </Button>
+
+          <div className="rounded-20 bg-gray p-10 items-center flex justify-center" style={{ height: 70 }}>
               <Button
-                color="primary"
-                loading={loadFilter}
-                startIcon={<SearchOutlined />}
+                className="btn-confirm w-60"
+                color="info"
+                startIcon={<AddCircleOutlineOutlined />}
                 variant="contained"
-                className="btn-confirm p-10"
-                onClick={onClickSearch}>
-                <Typography sx={{ fontSize: '14px' }}>ค้นหา</Typography>
+                onClick={(_) => setOpenAddrequisition(true)}>
+                <Typography sx={{ fontSize: '14px' }}>เพิ่ม</Typography>
               </Button>
-            </div>
           </div>
-          <div className="rounded-20 bg-gray w-15 items-center flex justify-center" style={{ height: 70 }}>
-            <Button
-              className="btn-confirm w-60"
-              color="info"
-              startIcon={<AddCircleOutlineOutlined />}
-              variant="contained"
-              onClick={(_) => setOpenAddrequisition(true)}>
-              <Typography sx={{ fontSize: '14px' }}>เพิ่ม</Typography>
-            </Button>
-          </div>
+
         </div>
         {/* Table Element Component */}
       </div>
+      
       <DataTable
-        items={requisitionList}
+        items={isRequisitiontView ? requisitionList : requisitionListItem}
         itemTotal={itemTotal}
-        headers={RequesitionHeaders}
+        headers={isRequisitiontView ? RequesitionHeaders : RequesitionItemHeaders}
         rowPerPage={rowsPerPage}
         loadingText="ไม่มีรายการเบิกสินค้า"
         loading={dataLoading}

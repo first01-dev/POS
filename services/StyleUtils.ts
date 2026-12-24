@@ -30,12 +30,14 @@ const SearchIconWrapper = styled('div')(({ theme }) => ({
   justifyContent: 'center',
 }))
 
-const SelectInputBase = styled(InputBase)(({ theme }) => ({
+// const SelectInputBase = styled(InputBase)(({ theme }) => ({
+const SelectInputBase = styled(InputBase, {
+  shouldForwardProp: (prop) => prop !== 'notched',
+})(({ theme }) => ({
   fontSize: '16px',
   backgroundColor: '#FFFFFF',
   '& .MuiInputBase-input': {
     padding: theme.spacing(0, 0, 0, 0),
-    // vertical padding + font size from searchIcon
     paddingLeft: `calc(1em + ${theme.spacing(0)})`,
     transition: theme.transitions.create('width'),
   },

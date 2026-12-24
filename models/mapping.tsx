@@ -67,6 +67,11 @@ const orderPayload = (
             finalDiscount = getActualTotalPrice - 699
             paid_amount = 699
             break
+            
+          case 'grab':
+            paid_amount = Number(paymentForm.amount) || 0
+            finalDiscount = getActualTotalPrice - paid_amount
+            break
 
           default:
             paid_amount = getActualTotalPrice
@@ -92,6 +97,8 @@ const orderPayload = (
       ? getActualTotalPrice - 559
       : sentType === 'buffet699'
       ? getActualTotalPrice - 699
+      : sentType === 'grab'
+      ? getActualTotalPrice - (Number(paymentForm.amount) || 0)
       : calculateCouponDiscount
 
       

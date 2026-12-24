@@ -1242,9 +1242,7 @@ export default function stockOutList() {
             </Box>
           ) : (
             <Box className="w-60">
-              <div
-                className="w-full flex justify-between bg-gray rounded-20 p-10 mb-20 mt-20 items-center"
-                style={{ gap: 10, height: 70 }}>
+              <div className="w-full flex justify-between bg-gray rounded-20 p-10 mb-20 mt-20 items-center" style={{ gap: 10, height: 70 }}>
                 <Typography className="w-30">ค้นหาใบคืนสินค้า</Typography>
                 <Search className="input" style={{ width: '60%' }}>
                   <SearchIconWrapper>
@@ -1271,8 +1269,7 @@ export default function stockOutList() {
             </Box>
           )}
 
-          <div
-            style={{ width: '100%', display: 'flex', alignItems: 'center', justifyContent: 'right', marginBottom: 20 }}>
+          <div style={{ width: '100%', display: 'flex', alignItems: 'center', justifyContent: 'right', marginBottom: 20 }}>
             <Button
               variant="contained"
               onClick={() => onButtonSelect(isRecallView)}

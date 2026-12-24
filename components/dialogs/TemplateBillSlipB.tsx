@@ -76,9 +76,10 @@ export default function TemplateBillSlip(props: TemplateBillSlipprops) {
           ? 'Yaakz Station - รับที่สาขา'
           : props.type === 'buffet299' || props.type === 'buffet349' || props.type === 'buffet399' || props.type === 'buffet499' || props.type === 'buffet559' || props.type === 'buffet699'
             ? 'บุฟเฟ่ต์'
-            : ''
+            : props.type === 'grab'
+              ? 'Grab'
+              : ''
             
-
   return (
     <>
       <section className="receipt-template">
