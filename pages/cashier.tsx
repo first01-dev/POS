@@ -894,7 +894,7 @@ export default function Cashier() {
 
     if (cartItems.length === 0) {
       toast.error('กรุณาเลือกสินค้า')
-    } else if (itemLess.length > 0 && sentType === 'normal') {
+    } else if (itemLess.length > 0 && (sentType === 'normal' || sentType === 'grab')) {
       for (const item of itemLess) {
         toast.error(
           `สินค้า "${item.product_name}" มีจำนวนคงเหลือไม่เพียงพอ กรุณาเลือกการสั่งซื้อแบบ "รับที่ร้าน" หรือ "จัดส่งที่บ้าน"`
