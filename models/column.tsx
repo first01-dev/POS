@@ -323,7 +323,7 @@ const StockOutHeaders: StockOutColumn[] = [
 const RequesitionHeaders: RequesitionColumn[] = [
   {
     id: 'ref_no',
-    label: 'รหัสใบเบิกสินค้า',
+    label: 'เลขที่ใบเบิกสินค้า',
     minWidth: 100,
     align: 'center',
   },
@@ -449,7 +449,7 @@ const RecallListHeaders: RecallListColumn[] = [
 const RequesitionItemHeaders: RecallListItemColumn[] = [
   {
     id: 'ref_no',
-    label: 'เลขที่ในเบิก',
+    label: 'เลขที่ใบเบิก',
     width: 170,
     align: 'center',
   },
@@ -477,12 +477,29 @@ const RequesitionItemHeaders: RecallListItemColumn[] = [
     label: 'สถานะ',
     width: 100,
     align: 'center',
-    render: (row) => (
-      <div>
-        <div>{row.status}</div>
-        <div>{row.updated_at?.split(' ')[0]}</div>
-      </div>
-    ),
+    // render: (row) => (
+    //   <div>
+    //     <div>{row.status}</div>
+    //     <div>{row.updated_at?.split(' ')[0]}</div>
+    //   </div>
+    // ),
+    render: (row) => {
+      if (row.status === 'รับเข้าสาขาแล้ว') {
+        return (
+          <div>
+            <div>{row.status}</div>
+            <div>-</div>
+            <div>{row.updated_at?.split(' ')[0]}</div>
+          </div>
+        )
+      }
+
+      return (
+        <div>
+          <div>{row.status}</div>
+        </div>
+      )
+    },
   },
   {
     id: 'quantity_a',
@@ -495,6 +512,13 @@ const RequesitionItemHeaders: RecallListItemColumn[] = [
     label: 'เลขที่ใบส่งของ',
     width: 120,
     align: 'center',
+    render: (row) => (
+      <div>
+        <div>{row.wh_inv}</div>
+        <div>-</div>
+        <div>{row.wh_date?.split(' ')[0]}</div>
+      </div>
+    ),
   },
 ]
 

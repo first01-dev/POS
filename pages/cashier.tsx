@@ -144,15 +144,24 @@ export default function Cashier() {
   // popup grab
   const [openGrabDialog, setOpenGrabDialog] = React.useState(false)
   const [isGrabPriceConfirmed, setIsGrabPriceConfirmed] = React.useState(false)
-  const grabPriceInputRef = React.useRef<HTMLInputElement>(null)
+  const grabInputRef = React.useRef<HTMLInputElement>(null)
 
   React.useEffect(() => {
     if (openGrabDialog) {
       setTimeout(() => {
-        grabPriceInputRef.current?.focus()
+        grabInputRef.current?.focus()
       }, 100)
     }
   }, [openGrabDialog])
+
+  React.useEffect(() => {
+    setRawAmount('')
+    setPaymentForm((prev) => ({
+      ...prev,
+      remark: '',
+    }))
+  }, [cartItems])
+  /////
 
   const [load, setLoad] = React.useState({
     status: false,
@@ -1132,6 +1141,11 @@ export default function Cashier() {
       promoCode
     )
 
+    if (!order?.note &&  sentType === OrderSentType.GRAB) {
+      toast.error('กรุณากรอกเลขออเดอร์ Grab')
+      return
+    }
+    
     if (paymentForm.amount < payload.paid_amount) {
       toast.error('จำนวนเงินที่ได้รับน้อยกว่าราคาสินค้า')
       return
@@ -1174,36 +1188,36 @@ export default function Cashier() {
         toast.success('การชำระผ่าน EDC สำเร็จ', { duration: 2000 })
       }
 
-      // console.log(payload)
+      console.log(payload)
       //✅ บันทึกคำสั่งซื้อหลังจากชำระสำเร็จ
-      const orderRes = await api.post('/order', payload)
-      setOrder(payload)
-      setBillOrder(orderRes.data.data)
-      setCouponInfo(orderRes.data.coupon)
+      // const orderRes = await api.post('/order', payload)
+      // setOrder(payload)
+      // setBillOrder(orderRes.data.data)
+      // setCouponInfo(orderRes.data.coupon)
 
-      if (orderRes.data.status === 'Success') {
-        const changeAmount = Math.abs(payload.paid_amount - paymentForm.amount)
-        setPaymentForm({ amount: 0, change: changeAmount, remark: '' })
-        setOpenPaymentEDC(false)
-        setOpenChangeBalance(true)
-        setCartItems([])
-        setProductItem([])
-        setRawAmount('')
-        setProdSearch('')
-        setSentType('normal')
-        setOpenDialogCheckOut(false)
-        setCToken('')
-        setPromoCode('')
-        setDiscountCoupon(null)
-        setDiscount(0)
-        setTimeStamp(Date.now())
-        setPaymentMethod('')
-        setPromoInput('')
-        await getCustomerInit()
-        toast.success('การสั่งซื้อสำเร็จ', { duration: 1000 })
-      } else {
-        toast.error(orderRes.data.msg)
-      }
+      // if (orderRes.data.status === 'Success') {
+      //   const changeAmount = Math.abs(payload.paid_amount - paymentForm.amount)
+      //   setPaymentForm({ amount: 0, change: changeAmount, remark: '' })
+      //   setOpenPaymentEDC(false)
+      //   setOpenChangeBalance(true)
+      //   setCartItems([])
+      //   setProductItem([])
+      //   setRawAmount('')
+      //   setProdSearch('')
+      //   setSentType('normal')
+      //   setOpenDialogCheckOut(false)
+      //   setCToken('')
+      //   setPromoCode('')
+      //   setDiscountCoupon(null)
+      //   setDiscount(0)
+      //   setTimeStamp(Date.now())
+      //   setPaymentMethod('')
+      //   setPromoInput('')
+      //   await getCustomerInit()
+      //   toast.success('การสั่งซื้อสำเร็จ', { duration: 1000 })
+      // } else {
+      //   toast.error(orderRes.data.msg)
+      // }
     } catch (error) {
       const message = error instanceof Error ? error.message : 'เกิดข้อผิดพลาดในการสั่งซื้อ'
       if (message.includes('EDC')) toast.error(`เกิดข้อผิดพลาดกับเครื่อง EDC: ${message}`)
@@ -2015,7 +2029,7 @@ export default function Cashier() {
                       alignItems: 'start',
                     }}>
                     <div className="justify-between">
-                      <Typography sx={{ fontSize: 14, mt: 2, width: '30%' }}>จำนวนเงินที่ได้รับ</Typography>
+                      <Typography sx={{ fontSize: 14, mt: 2,  width: !order?.note ? '30%' : '40%' }}>จำนวนเงินที่ได้รับ</Typography>
 
                       <div className="bg-gray rounded-lg w-60 items-center flex ">
                         <InputBase
@@ -2043,7 +2057,14 @@ export default function Cashier() {
                     </div>
 
                     <div style={{ width: '100%', display: 'flex', justifyContent: 'left' }}>
-                      <Typography sx={{ fontSize: 14, mt: 1, width: '40%' }}>บันทึกช่วยจำ</Typography>
+                      <Typography sx={{ fontSize: 14, mt: 1, width: '50%' }}>
+                        
+                        {sentType === OrderSentType.GRAB ? (
+                          <Typography>เลขออเดอร์ Grab</Typography>
+                        ) : (
+                          <Typography>บันทึกช่วยจำ</Typography>
+                        )}
+                      </Typography>
                       <div className="bg-gray rounded-lg w-full">
                         <InputBase
                           className="input-base"
@@ -2397,75 +2418,76 @@ export default function Cashier() {
             }
           }}
         >
-          <DialogTitle>กรอกข้อมูลใบเสร็จ Grab</DialogTitle>
+          <DialogTitle>กรอกข้อมูล Grab</DialogTitle>
 
           <DialogContent>
+            {/* เลขออเดอร์ Grab */}
+            <div style={{ width: '100%', display: 'flex', justifyContent: 'left' }}>
+              <Typography sx={{ fontSize: 14, mt: 1, width: '40%' }}>
+                เลขออเดอร์ Grab
+              </Typography>
+
+              <div className="bg-gray rounded-lg w-full">
+                <InputBase
+                  className="input-base"
+                  name="note"
+                  autoComplete="off"
+                  value={paymentForm.remark}
+                  inputRef={grabInputRef}
+                  onChange={(e) =>
+                    setPaymentForm({ ...paymentForm, remark: e.target.value })
+                  }
+                  sx={{
+                    ml: 1,
+                    mt: 1,
+                    width: '100%',
+                    fontSize: '14px',
+                  }}
+                  inputProps={{
+                    'aria-label': 'เลขออเดอร์ Grab',
+                    
+                  }}
+                />
+              </div>
+            </div>
+
             {/* กรอกราคา */}
-              <div style={{ width: '100%', display: 'flex', justifyContent: 'left' }}>
-                <Typography sx={{ fontSize: 14, mt: 1, width: '40%' }}>
-                  จำนวนเงิน
-                </Typography>
+            <div style={{ width: '100%', display: 'flex', justifyContent: 'left', marginTop: 12 }}>
+              <Typography sx={{ fontSize: 14, mt: 1, width: '40%' }}>
+                จำนวนเงิน
+              </Typography>
 
-                <div className="bg-gray rounded-lg w-full">
-                  <InputBase
-                    type="text"
-                    value={rawAmount}
-                    inputRef={grabPriceInputRef}
-                    onChange={(e) => {
-                      const value = e.target.value
-                      if (/^\d*\.?\d{0,2}$/.test(value)) {
-                        setRawAmount(value)
-                      }
-                    }}
-                    inputProps={{
-                      inputMode: 'decimal',
-                    }}
-                    placeholder=""
-                    sx={{
-                      fontSize: '20px',
-                      width: '100%',
-                        '& input': {
-                          textAlign: 'center',
-                        },
-                        '& input::-webkit-inner-spin-button, & input::-webkit-outer-spin-button': {
-                          WebkitAppearance: 'none',
-                          margin: 0,
-                        },
-                        '& input[type=number]': {
-                          MozAppearance: 'textfield',
-                        },
-                    }}
-                  />
-                </div>
-              </div>
-
-              {/* บันทึกช่วยจำ */}
-              <div style={{ width: '100%', display: 'flex', justifyContent: 'left', marginTop: 12 }}>
-                <Typography sx={{ fontSize: 14, mt: 1, width: '40%' }}>
-                  เลขออเดอร์ Grab
-                </Typography>
-
-                <div className="bg-gray rounded-lg w-full">
-                  <InputBase
-                    className="input-base"
-                    name="note"
-                    value={paymentForm.remark}
-                    onChange={(e) =>
-                      setPaymentForm({ ...paymentForm, remark: e.target.value })
+              <div className="bg-gray rounded-lg w-full">
+                <InputBase
+                  type="text"
+                  value={rawAmount}
+                  onChange={(e) => {
+                    const value = e.target.value
+                    if (/^\d*\.?\d{0,2}$/.test(value)) {
+                      setRawAmount(value)
                     }
-                    sx={{
-                      ml: 1,
-                      mt: 1,
-                      width: '100%',
-                      fontSize: '14px',
-                    }}
-                    inputProps={{
-                      'aria-label': 'บันทึกช่วยจำ',
-                      
-                    }}
-                  />
-                </div>
+                  }}
+                  inputProps={{
+                    inputMode: 'decimal',
+                  }}
+                  placeholder=""
+                  sx={{
+                    fontSize: '20px',
+                    width: '100%',
+                      '& input': {
+                        textAlign: 'center',
+                      },
+                      '& input::-webkit-inner-spin-button, & input::-webkit-outer-spin-button': {
+                        WebkitAppearance: 'none',
+                        margin: 0,
+                      },
+                      '& input[type=number]': {
+                        MozAppearance: 'textfield',
+                      },
+                  }}
+                />
               </div>
+            </div>
           </DialogContent>
 
           <DialogActions>

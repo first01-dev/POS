@@ -446,6 +446,8 @@ export default function RequisitionList() {
           status2 = 'รอดำเนินการ'
           updated_at2 = item.updated_at
         }
+
+        const data = JSON.parse(item.wh_inv)
         
 
         return {
@@ -454,7 +456,8 @@ export default function RequisitionList() {
           product_name: item.product_name,
           quantity: item.quantity,
           quantity_a: item.quantity_a,
-          wh_inv: item.wh_inv,
+          wh_inv: data.invnum,
+          wh_date: data.date,
           status: status2,
           updated_at: updated_at2
         }
@@ -677,7 +680,7 @@ export default function RequisitionList() {
                     </SearchIconWrapper>
                     <InputBase
                       className="input-base"
-                      placeholder="รหัสใบเบิกสินค้า"
+                      placeholder="เลขที่ใบเบิกสินค้า"
                       onKeyDown={onEnterSearch}
                       onChange={(e) => setSearchText(e.target.value)}
                       inputProps={{ 'aria-label': 'search' }}
@@ -748,7 +751,7 @@ export default function RequisitionList() {
               boxShadow: 'rgba(0, 0, 0, 0.06) 0px 2px 4px -1px;',
             }} // เพิ่มระยะห่างด้านล่างเล็กน้อย
           >
-            <Typography>{isRequisitiontView ? 'ประวัติสินค้าที่เบิก' : 'รายการเบิกสินค้า'}</Typography>
+            <Typography>{isRequisitiontView ? 'รายการสินค้าที่เบิก' : 'ใบเบิกสินค้า'}</Typography>
           </Button>
 
           <div className="rounded-20 bg-gray p-10 items-center flex justify-center" style={{ height: 70 }}>
