@@ -514,7 +514,7 @@ const RequesitionItemHeaders: RecallListItemColumn[] = [
     render: (row) => (
       <div>
         <div>{row.wh_inv}</div>
-        <div>({row.wh_date?.split(' ')[0]})</div>
+        <div>({row.wh_date.split(' ')[0].split('-').reverse().join('/')})</div>
       </div>
     ),
   },

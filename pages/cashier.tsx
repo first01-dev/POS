@@ -1141,7 +1141,7 @@ export default function Cashier() {
       promoCode
     )
 
-    if (!order?.note &&  sentType === OrderSentType.GRAB) {
+    if (!paymentForm.remark &&  sentType === OrderSentType.GRAB) {
       toast.error('กรุณากรอกเลขออเดอร์ Grab')
       return
     }
@@ -1188,36 +1188,36 @@ export default function Cashier() {
         toast.success('การชำระผ่าน EDC สำเร็จ', { duration: 2000 })
       }
 
-      console.log(payload)
-      //✅ บันทึกคำสั่งซื้อหลังจากชำระสำเร็จ
-      // const orderRes = await api.post('/order', payload)
-      // setOrder(payload)
-      // setBillOrder(orderRes.data.data)
-      // setCouponInfo(orderRes.data.coupon)
+      // console.log(payload)
+      // ✅ บันทึกคำสั่งซื้อหลังจากชำระสำเร็จ
+      const orderRes = await api.post('/order', payload)
+      setOrder(payload)
+      setBillOrder(orderRes.data.data)
+      setCouponInfo(orderRes.data.coupon)
 
-      // if (orderRes.data.status === 'Success') {
-      //   const changeAmount = Math.abs(payload.paid_amount - paymentForm.amount)
-      //   setPaymentForm({ amount: 0, change: changeAmount, remark: '' })
-      //   setOpenPaymentEDC(false)
-      //   setOpenChangeBalance(true)
-      //   setCartItems([])
-      //   setProductItem([])
-      //   setRawAmount('')
-      //   setProdSearch('')
-      //   setSentType('normal')
-      //   setOpenDialogCheckOut(false)
-      //   setCToken('')
-      //   setPromoCode('')
-      //   setDiscountCoupon(null)
-      //   setDiscount(0)
-      //   setTimeStamp(Date.now())
-      //   setPaymentMethod('')
-      //   setPromoInput('')
-      //   await getCustomerInit()
-      //   toast.success('การสั่งซื้อสำเร็จ', { duration: 1000 })
-      // } else {
-      //   toast.error(orderRes.data.msg)
-      // }
+      if (orderRes.data.status === 'Success') {
+        const changeAmount = Math.abs(payload.paid_amount - paymentForm.amount)
+        setPaymentForm({ amount: 0, change: changeAmount, remark: '' })
+        setOpenPaymentEDC(false)
+        setOpenChangeBalance(true)
+        setCartItems([])
+        setProductItem([])
+        setRawAmount('')
+        setProdSearch('')
+        setSentType('normal')
+        setOpenDialogCheckOut(false)
+        setCToken('')
+        setPromoCode('')
+        setDiscountCoupon(null)
+        setDiscount(0)
+        setTimeStamp(Date.now())
+        setPaymentMethod('')
+        setPromoInput('')
+        await getCustomerInit()
+        toast.success('การสั่งซื้อสำเร็จ', { duration: 1000 })
+      } else {
+        toast.error(orderRes.data.msg)
+      }
     } catch (error) {
       const message = error instanceof Error ? error.message : 'เกิดข้อผิดพลาดในการสั่งซื้อ'
       if (message.includes('EDC')) toast.error(`เกิดข้อผิดพลาดกับเครื่อง EDC: ${message}`)
