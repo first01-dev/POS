@@ -447,17 +447,26 @@ export default function RequisitionList() {
           updated_at2 = item.updated_at
         }
 
-        const data = JSON.parse(item.wh_inv)
-        
 
+        let parsedData = null
+
+        if (item.wh_inv) {
+          try {
+            parsedData = JSON.parse(item.wh_inv)
+          } catch {
+            parsedData = item.wh_inv
+          }
+        }
+
+        console.log(item.wh_inv)
         return {
           ref_no: item.ref_no,
           product_barcode: item.product_barcode,
           product_name: item.product_name,
           quantity: item.quantity,
           quantity_a: item.quantity_a,
-          wh_inv: data.invnum,
-          wh_date: data.date,
+          wh_inv: parsedData?.invnum,
+          wh_date: parsedData?.date,
           status: status2,
           updated_at: updated_at2
         }
