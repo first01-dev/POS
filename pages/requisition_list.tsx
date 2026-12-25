@@ -436,15 +436,22 @@ export default function RequisitionList() {
 
         if(item.status === 'Complete'){
           status2 = 'รับเข้าสาขาแล้ว'
-        }else if(item.wh_so !== null){
+        }else if(item.status === 'Shipping'){
           status2 = 'กำลังส่งของ'
           updated_at2 = item.updated_at
-        }else if(item.wh_inv !== null){
+        }else if(item.status === 'Packing'){
           status2 = 'กำลังจัดของ'
           updated_at2 = item.updated_at
-        }else{
+        }else if(item.status === 'Processing'){
+          status2 = 'กำลังดำเนินการ'
+          updated_at2 = item.updated_at
+        }else if(item.status === 'Pending'){
           status2 = 'รอดำเนินการ'
           updated_at2 = item.updated_at
+        }else if(item.status === 'Cancel'){
+          status2 = 'ยกเลิก'
+        }else{
+          status2 = 'Unknown Status'
         }
 
 
@@ -458,7 +465,7 @@ export default function RequisitionList() {
           }
         }
 
-        console.log(item.wh_inv)
+        
         return {
           ref_no: item.ref_no,
           product_barcode: item.product_barcode,

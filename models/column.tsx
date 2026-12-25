@@ -352,7 +352,13 @@ const RequesitionHeaders: RequesitionColumn[] = [
     label: 'สถานะ',
     minWidth: 100,
     align: 'center',
-    format:(value) => (value === 'Pending' ? 'รอดำเนินการ' : (value === 'Complete' ? 'สำเร็จ' : (value === 'Cancel' ? 'ยกเลิก' : 'Unknown Status')))
+    format:(value) => 
+      (value === 'Pending' ? 'รอดำเนินการ' : 
+        (value === 'Processing' ? 'กำลังดำเนินการ' : 
+          (value === 'Packing' ? 'กำลังจัดของ' : 
+            (value === 'Shipping' ? 'กำลังส่งของ' : 
+              (value === 'Complete' ? 'รับเข้าสาขาแล้ว' : 
+                (value === 'Cancel' ? 'ยกเลิก' : 'Unknown Status'))))))
   },
   {
     id: 'ACTION',
