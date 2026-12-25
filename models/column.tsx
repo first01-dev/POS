@@ -488,8 +488,7 @@ const RequesitionItemHeaders: RecallListItemColumn[] = [
         return (
           <div>
             <div>{row.status}</div>
-            <div>-</div>
-            <div>{row.updated_at?.split(' ')[0]}</div>
+            <div>({row.updated_at?.split(' ')[0]})</div>
           </div>
         )
       }
@@ -515,8 +514,7 @@ const RequesitionItemHeaders: RecallListItemColumn[] = [
     render: (row) => (
       <div>
         <div>{row.wh_inv}</div>
-        <div>-</div>
-        <div>{row.wh_date?.split(' ')[0]}</div>
+        <div>({row.wh_date?.split(' ')[0]})</div>
       </div>
     ),
   },
