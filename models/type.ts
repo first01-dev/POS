@@ -234,6 +234,7 @@ type RequisitionDetail = {
 type PaymentInfo = {
   id: string | number
   name: string
+  code: string
   code_name: string
   details: string
   created_at: string

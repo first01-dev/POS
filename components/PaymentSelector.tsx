@@ -61,7 +61,7 @@ export default function PaymentSelector({ paymentList, onSelect, edcConnect, sen
     if (sentType !== OrderSentType.GRAB) return
 
     const grabPayment = paymentList?.find(
-      (payment) => Number(payment.id) === 11
+      (payment) => payment.code === 'grab'
     )
 
     if (grabPayment) {
@@ -118,9 +118,7 @@ export default function PaymentSelector({ paymentList, onSelect, edcConnect, sen
       <Grid container spacing={2}>
         <Grid sx={{ display: 'flex', justifyContent: 'space-between' }}>
           {paymentList
-            // ?.slice()
-            // .sort((a, b) => Number(a.id === 11) - Number(b.id === 11))
-            ?.filter((payment) => Number(payment.id) !== 11)
+            ?.filter((payment) => payment.code !== 'grab')
             .map((payment) => (
             <Item key={payment.id}>
               <Button
@@ -128,7 +126,10 @@ export default function PaymentSelector({ paymentList, onSelect, edcConnect, sen
                 onClick={() => handleSelect(payment)}
                 variant="contained"
                 color="secondary"
-                disabled={sentType === OrderSentType.GRAB ? Number(payment.id) !== 11 : Number(payment.id) === 11}>
+                disabled={
+                  // sentType === OrderSentType.GRAB ? Number(payment.id) !== 11 : Number(payment.id) === 11
+                  sentType === OrderSentType.GRAB
+                }>
                 <div className="btn-payment-text">
                   <div className="btn-payment-icon">{getIcon(Number(payment.id))}</div>
                   <Typography>{payment.name}</Typography>
@@ -144,7 +145,7 @@ export default function PaymentSelector({ paymentList, onSelect, edcConnect, sen
 
           <Grid sx={{ display: 'flex', justifyContent: 'space-between' }}>
             {paymentList
-              ?.filter((payment) => Number(payment.id) === 11)
+              ?.filter((payment) => payment.code === 'grab')
               .map((payment) => (
               <Item key={payment.id}>
                 <Button
@@ -152,7 +153,10 @@ export default function PaymentSelector({ paymentList, onSelect, edcConnect, sen
                   onClick={() => handleSelect(payment)}
                   variant="contained"
                   color="secondary"
-                  disabled={sentType === OrderSentType.GRAB ? Number(payment.id) !== 11 : Number(payment.id) === 11}>
+                  disabled={
+                    // sentType === OrderSentType.GRAB ? Number(payment.id) !== 11 : Number(payment.id) === 11
+                    sentType !== OrderSentType.GRAB
+                  }>
                   <div className="btn-payment-text">
                     <div className="btn-payment-icon">{getIcon(Number(payment.id))}</div>
                     <Typography>{payment.name}</Typography>

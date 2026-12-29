@@ -1931,6 +1931,7 @@ export default function Cashier() {
         />
 
         <Dialog
+          disableRestoreFocus
           slotProps={{
             paper: {
               style: {
@@ -2058,12 +2059,9 @@ export default function Cashier() {
 
                     <div style={{ width: '100%', display: 'flex', justifyContent: 'left' }}>
                       <Typography sx={{ fontSize: 14, mt: 1, width: '50%' }}>
-                        
-                        {sentType === OrderSentType.GRAB ? (
-                          <Typography>เลขออเดอร์ Grab</Typography>
-                        ) : (
-                          <Typography>บันทึกช่วยจำ</Typography>
-                        )}
+                        {sentType === OrderSentType.GRAB 
+                        ? 'เลขออเดอร์ Grab'
+                        : 'บันทึกช่วยจำ'}
                       </Typography>
                       <div className="bg-gray rounded-lg w-full">
                         <InputBase
@@ -2401,6 +2399,7 @@ export default function Cashier() {
 
         {/* popup grab */}
         <Dialog
+          disableRestoreFocus
           slotProps={{
             paper: {
               style: {
@@ -2491,7 +2490,11 @@ export default function Cashier() {
           </DialogContent>
 
           <DialogActions>
-            <Button onClick={() => setOpenGrabDialog(false)}>
+            <Button
+              onClick={() => {
+                setOpenGrabDialog(false)
+              }}
+            >
               ยกเลิก
             </Button>
 
