@@ -1,4 +1,4 @@
-export const version = 'V1.11.0 Build-202612281300'
+export const version = 'V1.11.1 Build-2026122916'
 
 export const EXPIRE_TIME = 12
 export const EXPIRE_TIME_UNIT = 'hour'
