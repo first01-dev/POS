@@ -401,7 +401,7 @@ export default function RequisitionList() {
         barcode: options?.keywords,
         status: options?.status
       }
-    } else if (searchText.length === 12 || searchText.length === 13) {
+    } else if (searchText.length === 12 || searchText.length === 13 || searchText.length === 19) {
       params = {
         store: store.id,
         start: options?.start,
@@ -434,21 +434,21 @@ export default function RequisitionList() {
         let status2;
         let updated_at2;
 
-        if(item.status === 'Complete'){
+        if(item.purchase_status === 'Complete'){
           status2 = 'รับเข้าสาขาแล้ว'
-        }else if(item.status === 'Shipping'){
+        }else if(item.purchase_status === 'Shipping'){
           status2 = 'กำลังส่งของ'
           updated_at2 = item.updated_at
-        }else if(item.status === 'Packing'){
+        }else if(item.purchase_status === 'Packing'){
           status2 = 'กำลังจัดของ'
           updated_at2 = item.updated_at
-        }else if(item.status === 'Processing'){
+        }else if(item.purchase_status === 'Processing'){
           status2 = 'กำลังดำเนินการ'
           updated_at2 = item.updated_at
-        }else if(item.status === 'Pending'){
+        }else if(item.purchase_status === 'Pending'){
           status2 = 'รอดำเนินการ'
           updated_at2 = item.updated_at
-        }else if(item.status === 'Cancel'){
+        }else if(item.purchase_status === 'Cancel'){
           status2 = 'ยกเลิก'
         }else{
           status2 = 'Unknown Status'
