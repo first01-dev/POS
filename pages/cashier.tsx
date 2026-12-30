@@ -834,7 +834,7 @@ export default function Cashier() {
       setRawAmount(formatBalance2(getNetTotalPrice()))
       setPaymentForm({ ...paymentForm, amount: getNetTotalPrice() })
       setIsInputDisabled(true)
-    } else if((payment as PaymentInfo).id === 11){
+    } else if(sentType === 'grab'){
       setPaymentForm({
         ...paymentForm,
         amount: Number(rawAmount) || 0,
